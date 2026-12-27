@@ -82,10 +82,10 @@ export function Editor({ item, save, close }) {
             Quantité bue (ml)
             <span className="line amount">
               <button
-                aria-label="Retirer 30 ml"
+                aria-label="Retirer 10 ml"
                 type="button"
-                onClick={() => update({ ml: Math.max(1, b.ml - 30) })}
-                disabled={b.ml <= 30}
+                onClick={() => update({ ml: Math.max(1, b.ml - 10) })}
+                disabled={b.ml <= 10}
               >
                 <Minus />
               </button>
@@ -102,9 +102,9 @@ export function Editor({ item, save, close }) {
                 }
               />
               <button
-                aria-label="Ajouter 30 ml"
+                aria-label="Ajouter 10 ml"
                 type="button"
-                onClick={() => update({ ml: +b.ml + 30 })}
+                onClick={() => update({ ml: +b.ml + 10 })}
               >
                 <Plus />
               </button>
@@ -129,7 +129,6 @@ export function Editor({ item, save, close }) {
             ))}
           </>
         )}
-        {b.kind === "vit" && <p>Vitamine D · ancienne prise</p>}
         {b.kind === "nappy" && (
           <>
             <div className="line">
@@ -145,7 +144,6 @@ export function Editor({ item, save, close }) {
                     update({
                       pee,
                       poo,
-                      size: pee ? b.size : undefined,
                       texture: poo ? b.texture : undefined,
                     })
                   }
@@ -154,23 +152,12 @@ export function Editor({ item, save, close }) {
                 </Choice>
               ))}
             </div>
-            {b.pee && (
-              <div>Pipi · facultatif{options("size", ["Petit", "Gros"])}</div>
-            )}
             {b.poo && (
               <div>
                 Selles · facultatif
                 {options("texture", ["Liquides", "Dures", "Abondantes"])}
               </div>
             )}
-            <label>
-              Note facultative
-              <textarea
-                maxLength={500}
-                value={b.note || ""}
-                onChange={(e) => update({ note: e.target.value })}
-              />
-            </label>
           </>
         )}
         <label>

@@ -39,7 +39,7 @@ await context.route("https://*.supabase.co/**", async (route) => {
   if (action === "write") {
     if (fail)
       return route.fulfill({ status: 400, json: { message: "failure" } });
-    if (arg.body?.kind === "med") medWrites++;
+    if (arg.body?.kind === "vit") medWrites++;
     const old = db.events.find((e) => e.id === arg.id);
     if (old && old.version !== arg.version) json = { conflict: old };
     else {
@@ -80,17 +80,17 @@ try {
     await p.getByLabel("Quantité bue", { exact: true }).inputValue(),
     "120",
   );
-  await click("Ajouter 30 ml");
+  await click("Ajouter 10 ml");
   await click("Enregistrer");
-  await wait("150 ml");
+  await wait("130 ml");
   await click("Annuler");
   await wait("0 ml");
   await wait("Synchronisé");
   await click("Couche");
   await click("Les deux");
-  await click("Gros");
+  assert.equal(await p.getByRole("button", { name: "Petit", exact: true }).count(), 0);
+  assert.equal(await p.getByRole("button", { name: "Gros", exact: true }).count(), 0);
   await click("Liquides");
-  await p.getByLabel("Note").fill("Essai");
   await click("Enregistrer");
   await wait("Synchronisé");
   for (const name of ["Bain", "Biberon"]) {
@@ -102,25 +102,17 @@ try {
   await wait("120 ml");
   await snap("home");
   await context.setOffline(true);
-  await click("Médicament");
-  await p.getByLabel("Nom du médicament").fill("Prise annulée");
-  await p.getByLabel("Dose donnée").fill("Essai");
+  await click("Vitamine D");
   await click("Enregistrer");
   await wait("1 en attente");
   await click("Annuler");
   await wait("Hors connexion");
-  await click("Médicament");
-  await p.getByLabel("Nom du médicament").fill("Test hors ligne");
-  await p.getByLabel("Dose donnée").fill("Essai");
+  await click("Vitamine D");
   await click("Enregistrer");
   await wait("1 en attente");
-  await p.locator(".row").filter({ hasText: "Test hors ligne" }).click();
-  await p.getByLabel("Dose donnée").fill("Correction locale");
+  await p.locator(".row").filter({ hasText: "Vitamine D" }).click();
+  await p.getByLabel("Date et heure").fill("2026-01-01T12:00");
   await click("Enregistrer les modifications");
-  await p
-    .getByText(/Correction locale/)
-    .first()
-    .waitFor();
   await wait("1 en attente");
   if (process.env.EXPIRY)
     await p.evaluate(() => {
@@ -139,15 +131,15 @@ try {
   }
   fail = true;
   await context.setOffline(false);
-  await p.getByText(/Échec · Médicament/).waitFor();
+  await p.getByText(/Échec · Vitamine D/).waitFor();
   fail = false;
   await click("Réessayer");
   await wait("Synchronisé");
-  assert.equal(db.events.filter((e) => e.body.kind === "med").length, 1);
+  assert.equal(db.events.filter((e) => e.body.kind === "vit").length, 1);
   assert.equal(medWrites, 1);
   assert.equal(
-    db.events.find((e) => e.body.kind === "med").body.dose,
-    "Correction locale",
+    db.events.find((e) => e.body.kind === "vit").body.at,
+    "2026-01-01T11:00:00.000Z",
   );
   await click("Historique");
   await p.locator(".row").filter({ hasText: "Biberon" }).click();
@@ -155,12 +147,12 @@ try {
   old.version++;
   old.body.ml = 210;
   db.revision++;
-  await click("Retirer 30 ml");
+  await click("Retirer 10 ml");
   await click("Enregistrer les modifications");
   await wait("Corrections en conflit");
   await p.getByRole("button", { name: /Cet appareil · Biberon/ }).click();
   await wait("Synchronisé");
-  assert.equal(db.events.find((e) => e.body.kind === "milk").body.ml, 90);
+  assert.equal(db.events.find((e) => e.body.kind === "milk").body.ml, 110);
   const download = p.waitForEvent("download");
   await click("Exporter le CSV");
   assert.equal((await download).suggestedFilename(), "chachoux.csv");

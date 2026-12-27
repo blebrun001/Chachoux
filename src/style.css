@@ -252,11 +252,19 @@ form {
   display: block;
   margin: 16px 0 9px;
 }
+main:has(.care-grid) {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(75px + env(safe-area-inset-bottom));
+}
 .care-grid {
+  flex: 1;
   display: grid;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 14px 0 24px;
+  margin: 0;
 }
 .care-card {
   background: var(--panel);
@@ -283,11 +291,6 @@ form {
 .care-heading svg {
   width: 20px;
   height: 20px;
-}
-.care-heading span {
-  margin-left: auto;
-  font-size: 22px;
-  line-height: 1;
 }
 .care-summary {
   color: var(--muted);

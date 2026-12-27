@@ -20,7 +20,7 @@ import { supa, url, call, transaction, sync, visible, enqueue } from "./store";
 import { labels, clock, day, details, summary, date } from "./model";
 import { Editor, Settings, Export, Conflicts } from "./forms";
 
-const icons = { milk: Milk, nappy: Droplets, bath: Bath, med: Pill };
+const icons = { milk: Milk, nappy: Droplets, bath: Bath, med: Pill, vit: Pill };
 const pages = ["Accueil", "Historique", "Réglages"];
 const linkError = location.hash.includes("error=");
 function Gate({ uid, refresh, logout }) {
@@ -201,7 +201,7 @@ function Home({ events, settings, add, now }) {
   const s = summary(events, settings, now);
   const medication = events.find(
     (event) =>
-      ["med", "vit"].includes(event.body.kind) &&
+      event.body.kind === "vit" &&
       Date.parse(event.body.at) <= now,
   )?.body;
   const cards = [
@@ -232,7 +232,7 @@ function Home({ events, settings, add, now }) {
       danger: s.days > 3,
     },
     {
-      kind: "med",
+      kind: "vit",
       title: "Dernière prise",
       value: medication ? details(medication) : "Aucune",
       hint: medication
@@ -242,7 +242,6 @@ function Home({ events, settings, add, now }) {
   ];
   return (
     <>
-      <h2>Soins</h2>
       <div className="care-grid">
         {cards.map(({ kind, title, value, hint, danger }) => {
           const Icon = icons[kind];
@@ -255,7 +254,7 @@ function Home({ events, settings, add, now }) {
             >
               <span className="care-heading">
                 <Icon />
-                {labels[kind]} <span aria-hidden="true">＋</span>
+                {labels[kind]}
               </span>
               <span className="care-summary">{title}</span>
               <strong>{value}</strong>
@@ -285,7 +284,7 @@ function List({ events, members, open }) {
             <button className="row" onClick={() => open(e)}>
               <Icon />
               <div>
-                <strong>{labels[b.kind]}</strong> {details(b)}
+                <strong>{labels[b.kind]}</strong> {b.kind !== "vit" && details(b)}
                 <small>
                   {members[e.author]}
                   {e.pending ? " · En attente" : ""}

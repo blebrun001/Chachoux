@@ -15,15 +15,15 @@ Application web privée, adaptée aux téléphones et partageable entre deux par
 
 ### Biberons
 
-- Le formulaire de biberon propose **120 ml** bus et l’heure actuelle par défaut. Les boutons « − » et « + » ajustent la quantité par pas de **30 ml** avant confirmation ; la confirmation enregistre le biberon.
+- Le formulaire de biberon propose **120 ml** bus et l’heure actuelle par défaut. Les boutons « − » et « + » ajustent la quantité par pas de **10 ml** avant confirmation ; la confirmation enregistre le biberon.
 - La quantité par défaut est configurable et partagée ; sa modification ne change pas les événements passés.
 - La quantité et l’heure d’un événement sont modifiables. Des boutons « − » et « + » permettent d’ajuster rapidement la quantité.
 - L’accueil affiche le temps écoulé depuis le dernier biberon et la quantité totale bue aujourd’hui.
 - Permettre l’annulation rapide après ajout.
 
-### Médicaments et vitamines
+### Vitamine D
 
-- Enregistrer les médicaments et vitamines dans une catégorie commune : nom, dose, date, heure et personne ayant enregistré la prise. Les anciennes prises de vitamine D restent accessibles.
+- Enregistrer les prises de vitamine D avec la date, l’heure et la personne ayant enregistré la prise, sans demander de nom ni de dose. Les anciens médicaments et prises de vitamine D restent accessibles.
 - L’application est un carnet de suivi : elle ne calcule pas de dose et ne formule pas de recommandation médicale.
 - Pas de notification de rappel ni d’avertissement de doublon demandé pour la vitamine D.
 
@@ -35,14 +35,14 @@ Application web privée, adaptée aux téléphones et partageable entre deux par
 ### Couches
 
 - Enregistrer un pipi, un caca ou les deux, avec l’heure.
-- Précisions facultatives : petit ou gros pipi ; selles liquides, dures ou abondantes. Une note libre liée à la couche reste possible pour une spécificité.
+- Précisions facultatives : selles liquides, dures ou abondantes. Les anciennes précisions sur les pipis et les notes déjà enregistrées restent accessibles dans l’historique et l’export.
 - Afficher le temps écoulé depuis les dernières selles.
 
 ### Tableau de bord et historique
 
 - Afficher d’un coup d’œil le lait du jour, les dernières selles et le dernier bain, ainsi que le temps depuis le dernier biberon.
 - Comparer le lait et les selles à des repères personnalisés définis avec un professionnel de santé. Sans seuil configuré, afficher « repère non configuré » ; ne pas utiliser de fourchette universelle ni présenter l’indicateur comme un diagnostic.
-- Les repères configurables sont un minimum et un maximum de lait par jour et un délai maximal depuis les dernières selles. Leurs valeurs sont facultatives et définies avec un professionnel de santé.
+- Les repères configurables sont un minimum et un maximum de lait par jour et un délai maximal depuis les dernières selles. Pour un nouvel espace, les limites de lait sont par défaut de 800 et 1 200 ml par jour. Ces valeurs restent facultatives et doivent être adaptées avec un professionnel de santé.
 - Afficher les événements récents et proposer un historique complet ; les événements peuvent être corrigés ou supprimés.
 - Autoriser l’export de tout l’historique au format CSV pour le partager avec un professionnel de santé.
 - Préremplir la date et l’heure actuelles ; permettre leur correction pour une saisie tardive.

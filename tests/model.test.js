@@ -35,6 +35,6 @@ test("CSV complet, accents, guillemets, neutralisation de formules", () => {
   );
   assert.match(data, /'=1\+1/);
   assert.match(data, /a;""b""/);
-  assert.match(data, /"Médicament"[^\r\n]*"Vitamine D"/);
+  assert.match(data, /"Vitamine D"[^\r\n]*"Vitamine D"/);
   assert.equal(data.split("\r\n").length, 7);
 });

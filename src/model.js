@@ -1,7 +1,7 @@
 export const labels = {
   milk: "Biberon",
   nappy: "Couche",
-  vit: "Médicament",
+  vit: "Vitamine D",
   bath: "Bain",
   med: "Médicament",
 };
