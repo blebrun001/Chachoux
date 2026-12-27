@@ -252,65 +252,57 @@ form {
   display: block;
   margin: 16px 0 9px;
 }
-.metrics {
+.care-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 12px 0 24px;
+  margin: 14px 0 24px;
 }
-article {
+.care-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 19px;
   padding: 15px;
+  min-width: 0;
+  min-height: 150px;
   display: flex;
   flex-direction: column;
-  border-radius: 19px;
+  align-items: flex-start;
+  justify-content: flex-start;
   gap: 4px;
+  text-align: left;
 }
-article span {
-  font-size: 13px;
-  font-weight: 650;
-  gap: 6px;
+.care-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 15px;
 }
-article svg {
-  width: 18px;
+.care-heading svg {
+  width: 20px;
+  height: 20px;
 }
-article b {
-  font-size: clamp(20px, 5.6vw, 26px);
-  letter-spacing: -0.8px;
+.care-heading span {
+  margin-left: auto;
+  font-size: 22px;
+  line-height: 1;
 }
-article small {
+.care-summary {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.care-card strong {
+  font-size: clamp(18px, 5vw, 23px);
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+.care-card small {
   font-size: 12px;
   line-height: 1.35;
-}
-.actions {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  margin: 14px -6px 20px;
-}
-.actions button,
-nav button {
-  flex-direction: column;
-  font-size: clamp(10px, 2.85vw, 14px);
-  padding: 0;
-  gap: 7px;
-}
-.actions span {
-  background: var(--panel);
-  width: clamp(50px, 14vw, 64px);
-  aspect-ratio: 1;
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
-  border-radius: 38%;
-}
-.actions button:first-child span,
-.primary,
-.choice[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--panel);
-}
-.actions svg {
-  width: 26px;
-  height: 26px;
+  font-weight: 500;
 }
 .more {
   padding-right: 0;
@@ -535,28 +527,8 @@ div > .line:not(:first-child) {
   main:not(.gate) {
     padding-top: 32px;
   }
-  .metrics {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .actions {
-    margin-inline: 0;
-    gap: 10px;
-  }
-  .actions button {
-    flex-direction: row;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    min-height: 60px;
-  }
-  .actions span {
-    width: auto;
-    background: none !important;
-    border: none;
-    color: inherit !important;
-  }
-  .actions button:first-child {
-    background: var(--ink);
-    color: var(--panel);
+  .care-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {

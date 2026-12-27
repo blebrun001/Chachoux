@@ -199,48 +199,73 @@ function Gate({ uid, refresh, logout }) {
 
 function Home({ events, settings, add, now }) {
   const s = summary(events, settings, now);
+  const medication = events.find(
+    (event) =>
+      ["med", "vit"].includes(event.body.kind) &&
+      Date.parse(event.body.at) <= now,
+  )?.body;
+  const cards = [
+    {
+      kind: "milk",
+      title: "Lait du jour",
+      value: s.total + " ml",
+      hint: s.milkHint,
+    },
+    {
+      kind: "nappy",
+      title: "Dernières selles",
+      value: s.stool,
+      hint: s.stoolHint,
+    },
+    {
+      kind: "bath",
+      title: "Dernier bain",
+      value: s.bath,
+      hint:
+        s.days == null
+          ? "À enregistrer"
+          : s.days === 0
+            ? "Aujourd’hui"
+            : s.days === 1
+              ? "Hier"
+              : "Il y a " + s.days + " jours",
+      danger: s.days > 3,
+    },
+    {
+      kind: "med",
+      title: "Dernière prise",
+      value: medication ? details(medication) : "Aucune",
+      hint: medication
+        ? day(medication.at) + " · " + clock(medication.at)
+        : "À enregistrer",
+    },
+  ];
   return (
     <>
-      <div className="metrics">
-        {[
-          [Milk, "Lait du jour", s.total + " ml", s.milkHint],
-          [Droplets, "Dernières selles", s.stool, s.stoolHint],
-          [
-            Bath,
-            "Dernier bain",
-            s.bath,
-            s.days == null
-              ? "À enregistrer"
-              : s.days === 0
-                ? "Aujourd’hui"
-                : s.days === 1
-                  ? "Hier"
-                  : "Il y a " + s.days + " jours",
-          ],
-        ].map(([Icon, name, value, hint], i) => (
-          <article key={name}>
-            <span>
-              <Icon />
-              {name}
-            </span>
-            <b>{value}</b>
-            <small className={i === 2 && s.days > 3 ? "danger" : ""}>
-              {i === 2 && s.days > 3 ? "● " : ""}
-              {hint}
-            </small>
-          </article>
-        ))}
-      </div>
-      <h2>Ajouter un soin</h2>
-      <div className="actions">
-        {Object.entries(icons).map(([kind, Icon]) => (
-          <button key={kind} onClick={() => add(kind)}>
-            <span>
-              <Icon />
-            </span>
-            {labels[kind]}
-          </button>
-        ))}
+      <h2>Soins</h2>
+      <div className="care-grid">
+        {cards.map(({ kind, title, value, hint, danger }) => {
+          const Icon = icons[kind];
+          return (
+            <button
+              className="care-card"
+              key={kind}
+              onClick={() => add(kind)}
+              aria-label={labels[kind]}
+            >
+              <span className="care-heading">
+                <Icon />
+                {labels[kind]} <span aria-hidden="true">＋</span>
+              </span>
+              <span className="care-summary">{title}</span>
+              <strong>{value}</strong>
+              <small className={danger ? "danger" : ""}>
+                {danger ? "● " : ""}
+                {hint}
+              </small>
+            </button>
+          );
+        })}
       </div>
     </>
   );
