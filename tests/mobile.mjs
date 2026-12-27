@@ -17,6 +17,7 @@ const snap = (name) => p.screenshot({ path: "/tmp/chachoux-" + name + ".png" });
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 const wait = (t) => p.getByText(t, { exact: true }).first().waitFor();
 const uid = crypto.randomUUID();
+let medWrites = 0;
 let db = null,
   fail = false;
 await context.route("https://*.supabase.co/**", async (route) => {
@@ -38,6 +39,7 @@ await context.route("https://*.supabase.co/**", async (route) => {
   if (action === "write") {
     if (fail)
       return route.fulfill({ status: 400, json: { message: "failure" } });
+    if (arg.body?.kind === "med") medWrites++;
     const old = db.events.find((e) => e.id === arg.id);
     if (old && old.version !== arg.version) json = { conflict: old };
     else {
@@ -101,9 +103,24 @@ try {
   await snap("home");
   await context.setOffline(true);
   await click("Médicament");
+  await p.getByLabel("Nom du médicament").fill("Prise annulée");
+  await p.getByLabel("Dose donnée").fill("Essai");
+  await click("Enregistrer");
+  await wait("1 en attente");
+  await click("Annuler");
+  await wait("Hors connexion");
+  await click("Médicament");
   await p.getByLabel("Nom du médicament").fill("Test hors ligne");
   await p.getByLabel("Dose donnée").fill("Essai");
   await click("Enregistrer");
+  await wait("1 en attente");
+  await p.locator(".row").filter({ hasText: "Test hors ligne" }).click();
+  await p.getByLabel("Dose donnée").fill("Correction locale");
+  await click("Enregistrer les modifications");
+  await p
+    .getByText(/Correction locale/)
+    .first()
+    .waitFor();
   await wait("1 en attente");
   if (process.env.EXPIRY)
     await p.evaluate(() => {
@@ -127,6 +144,11 @@ try {
   await click("Réessayer");
   await wait("Synchronisé");
   assert.equal(db.events.filter((e) => e.body.kind === "med").length, 1);
+  assert.equal(medWrites, 1);
+  assert.equal(
+    db.events.find((e) => e.body.kind === "med").body.dose,
+    "Correction locale",
+  );
   await click("Historique");
   await p.locator(".row").filter({ hasText: "Biberon" }).click();
   const old = db.events.find((e) => e.body.kind === "milk");

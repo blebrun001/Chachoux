@@ -394,8 +394,12 @@ function Book({ uid }) {
     });
   }
   async function save(e, body) {
-    await commit((s) =>
-      enqueue(s, { id: e.id, author: e.author, version: e.version, body }),
+    const saved = await commit((s) =>
+      enqueue(
+        s,
+        { id: e.id, author: e.author, version: e.version, body },
+        e.operation,
+      ),
     );
     tick(Date.now());
     edit(null);
@@ -405,7 +409,11 @@ function Book({ uid }) {
         : e.version
           ? "Correction enregistrée"
           : "Ajout enregistré",
-      undo: !e.version && { ...e, version: 1 },
+      undo: !e.version && {
+        ...e,
+        version: 1,
+        operation: saved.queue.findLast((q) => q.id === e.id)?.operation,
+      },
     });
     refresh();
   }

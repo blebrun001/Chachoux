@@ -72,10 +72,21 @@ export function visible(state) {
   );
 }
 
-export function enqueue(state, event) {
+export function enqueue(state, event, previousOperation) {
   const last = state.queue.findLast((e) => e.id === event.id);
-  if (last && last.version + 1 !== event.version) throw Error("changed");
-  state.queue.push({ ...event, operation: crypto.randomUUID() });
+  if (
+    last &&
+    (last.version + 1 !== event.version || last.operation !== previousOperation)
+  )
+    throw Error("changed");
+  // An unsent change can be replaced locally. Once sent, its response
+  // might have been lost, so keep its operation ID and append a correction.
+  if (last && last.sent === false && !last.conflict) {
+    state.queue.splice(state.queue.indexOf(last), 1);
+    if (!last.version && !event.body) return;
+    event = { ...event, version: last.version };
+  }
+  state.queue.push({ ...event, sent: false, operation: crypto.randomUUID() });
 }
 
 export function resolve(state, id, local) {
@@ -88,20 +99,38 @@ export function resolve(state, id, local) {
       ...list.at(-1),
       version: conflict.version,
       conflict: undefined,
+      failed: false,
+      accepted: false,
     });
 }
 
 export async function sync(uid, commit, request = call) {
+  // Only one tab can dispatch a given account’s queue at a time.
+  return navigator.locks.request("dispatch:" + uid, () =>
+    dispatch(uid, commit, request),
+  );
+}
+
+async function dispatch(uid, commit, request) {
   const start = await transaction(uid);
   const { family, revision } = start.remote ?? {};
   const done = [],
     blocked = new Set();
   let failed = false;
   for (const e of start.queue) {
+    if (e.accepted) {
+      done.push(e.operation);
+      continue;
+    }
     if (e.conflict || blocked.has(e.id)) {
       blocked.add(e.id);
       continue;
     }
+    const marked = await commit((s) => {
+      const row = s.queue.find((q) => q.operation === e.operation);
+      if (row) row.sent = true;
+    });
+    if (!marked.queue.some((q) => q.operation === e.operation)) continue;
     try {
       const result = await request(uid, "write", {
         family,
@@ -110,8 +139,18 @@ export async function sync(uid, commit, request = call) {
         version: e.version,
         body: e.body,
       });
-      if (result === true) done.push(e.operation);
-      else if (result?.conflict) {
+      if (result === true) {
+        // Persist acknowledgement before sending the next version. A failed
+        // read must never cause older writes to be replayed as conflicts.
+        await commit((s) => {
+          const row = s.queue.find((q) => q.operation === e.operation);
+          if (row) {
+            row.accepted = true;
+            row.failed = false;
+          }
+        });
+        done.push(e.operation);
+      } else if (result?.conflict) {
         blocked.add(e.id);
         await commit((s) => {
           const row = s.queue.find((q) => q.operation === e.operation);
