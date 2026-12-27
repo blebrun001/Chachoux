@@ -1,10 +1,23 @@
 -- Run as postgres inside a transaction, then rollback.
 do $$
 declare
- a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid();
+ a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid();
  f uuid; ticket text; ev uuid:=gen_random_uuid(); x jsonb; y jsonb; z jsonb; w jsonb;
 begin
- insert into auth.users(id,email_confirmed_at) values(a,now()),(b,now()),(c,now());
+ insert into auth.users(id,email,email_confirmed_at) values
+  (a,'a@example.test',now()),(b,'b@example.test',now()),(c,'c@example.test',now()),(outsider,'outsider@example.test',now());
+ insert into carnet.allowed_emails(email) values ('a@example.test'),('b@example.test'),('c@example.test') on conflict do nothing;
+ perform set_config('request.jwt.claim.sub',outsider::text,true);
+ set local role authenticated;
+ begin
+  perform public.chachoux('create',jsonb_build_object('uid',outsider,'label','X'));
+  raise exception 'unauthorized allowed';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform carnet.run_internal('create',jsonb_build_object('uid',outsider,'label','X'));
+  raise exception 'internal bypass';
+ exception when insufficient_privilege then null; end;
+ reset role;
  x:=jsonb_build_object('uid',a,'label','A');
  y:=jsonb_build_object('uid',b,'label','B');
  z:=jsonb_build_object('uid',c,'label','C');

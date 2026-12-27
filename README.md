@@ -2,7 +2,9 @@
 
 [Carnet sur GitHub Pages](https://blebrun001.github.io/Chachoux/) · [Cadrage](SPECS.MD)
 
-Chaque parent ouvre son lien de connexion sur son téléphone. Le premier crée l’espace et génère un code dans Réglages. Le second choisit Rejoindre à la première connexion et saisit ce code. Un nouveau code invalide le précédent. Le code expire au bout de 24 h. Utiliser deux prénoms distincts pour reconnaître les saisies.
+Le carnet familial est préparé pour les deux parents. Chacun ouvre l’application sur son téléphone, indique son adresse autorisée et ouvre le lien reçu par e-mail. À la première connexion confirmée, son compte rejoint automatiquement le carnet, sans code à saisir.
+
+L’accès aux carnets est réservé aux adresses confirmées inscrites par l’administrateur dans `carnet.allowed_emails`. Cette liste privée est configurée directement dans Supabase, sans adresse dans le dépôt. Le hook Auth « Before User Created » utilise la même liste pour refuser les nouvelles inscriptions non autorisées.
 
 Pour installer le carnet, utiliser « Ajouter à l’écran d’accueil » dans le menu du navigateur. Sur iPhone, passer par Partager. Le navigateur et l’application installée peuvent avoir des sessions séparées. Ouvrir le lien dans le contexte où le carnet sera utilisé. Attendre la première synchronisation en ligne avant une utilisation hors connexion.
 
@@ -11,6 +13,9 @@ Pour installer le carnet, utiliser « Ajouter à l’écran d’accueil » dans 
 - Node 22 récent, puis `npm ci`, `npm test`, `npm run build` et `npm run preview`. Ouvrir http://localhost:4173/Chachoux/. Pour les essais mobiles, installer Chromium avec `npx playwright install chromium`, puis exécuter `npm run mobile` et `EXPIRY=1 npm run mobile` pendant la prévisualisation. Ces essais utilisent un service simulé, y compris une erreur HTTP 400 volontaire.
 - Le workflow publie uniquement dist depuis main. La clé publique Supabase identifie le projet. Ne jamais placer de secret, sauvegarde, CSV ni adresse familiale dans le dépôt. Les autres sites servis sur la même origine GitHub Pages partagent le stockage du navigateur. N’y publier que du code de confiance.
 - Sur un nouveau projet Supabase, appliquer les migrations dans l’ordre avec les extensions pgcrypto et pg_cron disponibles. Sur le projet Chachoux, elles sont déjà appliquées. Vérifier la configuration Auth, fournisseur e-mail activé, confirmation obligatoire, modèle de confirmation et de lien magique contenant le lien Supabase. Dans URL Configuration, mettre https://blebrun001.github.io/Chachoux/ comme Site URL et comme redirection exacte. Aucun joker. Vérifier les liens sur les deux appareils. Le [serveur e-mail par défaut](https://supabase.com/docs/guides/auth/auth-smtp) limite les destinataires à l’équipe du projet. Configurer un SMTP dédié pour les autres adresses, sans donner aux parents de droits d’administration.
+- Sur un nouveau projet, renseigner séparément les adresses autorisées en minuscules dans `carnet.allowed_emails` avec un accès administrateur privé ; la table est vide par défaut et refuse alors tout accès. Ne pas inscrire d’adresses personnelles dans les migrations ou le dépôt.
+- Pour le rattachement automatique, créer le carnet puis configurer, avec un accès administrateur privé, les adresses autorisées, les prénoms et les places dans `carnet.assigned_members`. Ces données ne figurent pas dans les migrations. Un compte confirmé est rattaché à sa première lecture.
+- Dans Auth Hooks, activer « Before User Created » avec la fonction Postgres `public.restrict_signup` ; la migration crée la fonction mais n’active pas le hook. Tester ensuite une inscription avec une adresse de test non autorisée.
 - Tests SQL avec le rôle postgres dans l’éditeur SQL. Encadrer tout le fichier tests/access.sql entre `begin;` et `rollback;` dans une seule exécution. Le test exige le résultat ok et annule les comptes fictifs, les mutations et la restauration. Les tables du schéma carnet refusent tout accès direct, RLS sans politique permissive. Seule la RPC chachoux est ouverte au rôle authenticated. Elle vérifie l’identité, la confirmation du compte et la famille côté serveur.
 
 ## Synchronisation
