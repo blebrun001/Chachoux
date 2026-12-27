@@ -12,7 +12,7 @@ p.on("pageerror", console.error);
 p.on("console", (m) => {
   if (m.type() === "error") console.log(m.text().slice(0, 200));
 });
-const url = "http://localhost:4173/Chachoux/";
+const url = process.env.TEST_URL || "http://localhost:4173/Chachoux/";
 const snap = (name) => p.screenshot({ path: "/tmp/chachoux-" + name + ".png" });
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 const wait = (t) => p.getByText(t, { exact: true }).first().waitFor();
