@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
-import { supa, call, transaction, sync, visible, enqueue } from "./store";
+import { supa, url, call, transaction, sync, visible, enqueue } from "./store";
 import { labels, clock, day, details, summary, date } from "./model";
 import { Editor, Settings, Export, Conflicts } from "./forms";
 
@@ -26,6 +26,7 @@ const linkError = location.hash.includes("error=");
 function Gate({ uid, refresh, logout }) {
   const [joining, join] = useState(false);
   const [busy, lock] = useState(false);
+  const [pasteLink, setPasteLink] = useState(false);
   const [msg, say] = useState(
     linkError ? "Lien expiré ou invalide. Demandez un nouveau lien." : "",
   );
@@ -36,6 +37,29 @@ function Gate({ uid, refresh, logout }) {
     say("");
     try {
       if (!uid) {
+        if (pasteLink) {
+          let link;
+          try {
+            link = new URL(values.link.trim());
+          } catch {
+            throw Error("link");
+          }
+          const token = link.searchParams.get("token");
+          const type = link.searchParams.get("type");
+          if (
+            link.origin !== url ||
+            link.pathname !== "/auth/v1/verify" ||
+            !token ||
+            !["magiclink", "signup", "email"].includes(type)
+          )
+            throw Error("link");
+          const { error } = await supa.auth.verifyOtp({
+            token_hash: token,
+            type,
+          });
+          if (error) throw error;
+          return;
+        }
         const { error } = await supa.auth.signInWithOtp({
           email: values.email.trim(),
           options: {
@@ -56,13 +80,15 @@ function Gate({ uid, refresh, logout }) {
       say(
         !navigator.onLine
           ? "Hors connexion. Réessayez en ligne."
-          : err.message === "invalid_code"
-            ? "Code invalide, expiré ou déjà utilisé."
-            : err.status === 429
-              ? "Trop de demandes. Patientez avant de réessayer."
-              : uid
-                ? "Impossible d’ouvrir cet espace. Vérifiez le prénom et la connexion."
-                : "Envoi impossible. Vérifiez votre adresse ou contactez le propriétaire du carnet.",
+          : pasteLink
+            ? "Lien invalide, expiré ou déjà utilisé. Demandez un nouveau lien et copiez-le sans l’ouvrir."
+            : err.message === "invalid_code"
+              ? "Code invalide, expiré ou déjà utilisé."
+              : err.status === 429
+                ? "Trop de demandes. Patientez avant de réessayer."
+                : uid
+                  ? "Impossible d’ouvrir cet espace. Vérifiez le prénom et la connexion."
+                  : "Envoi impossible. Vérifiez votre adresse ou contactez le propriétaire du carnet.",
       );
     } finally {
       lock(false);
@@ -108,6 +134,11 @@ function Gate({ uid, refresh, logout }) {
                 </label>
               )}
             </>
+          ) : pasteLink ? (
+            <label>
+              Lien reçu par e-mail
+              <input name="link" type="url" autoComplete="off" required />
+            </label>
           ) : (
             <label>
               Adresse e-mail
@@ -127,10 +158,29 @@ function Gate({ uid, refresh, logout }) {
                 ? joining
                   ? "Rejoindre le carnet"
                   : "Créer le carnet"
-                : "Recevoir mon lien"}
+                : pasteLink
+                  ? "Ouvrir le carnet"
+                  : "Recevoir mon lien"}
             <ArrowRight />
           </button>
           {msg && <p role="status">{msg}</p>}
+          {!uid && (
+            <button
+              type="button"
+              onClick={() => {
+                setPasteLink(!pasteLink);
+                say("");
+              }}
+            >
+              {pasteLink ? "Demander un lien" : "J’ai reçu un lien"}
+            </button>
+          )}
+          {!uid && pasteLink && (
+            <small>
+              Dans votre e-mail, maintenez le doigt sur le lien de connexion,
+              choisissez Copier le lien, puis collez-le ici sans l’ouvrir.
+            </small>
+          )}
           {uid ? (
             <button type="button" onClick={logout}>
               Se déconnecter
