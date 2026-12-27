@@ -381,16 +381,6 @@ nav button {
 nav [aria-current] {
   color: var(--ink);
 }
-nav [aria-current]:after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ef3530;
-  top: 0;
-  margin-left: 28px;
-}
 .toast,
 .toast:active {
   bottom: calc(86px + env(safe-area-inset-bottom));
