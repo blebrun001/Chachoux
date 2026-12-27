@@ -19,10 +19,14 @@ import "./style.css";
 import { supa, url, call, transaction, sync, visible, enqueue } from "./store";
 import { labels, clock, day, details, summary, date } from "./model";
 import { Editor, Settings, Export, Conflicts } from "./forms";
+import { Timer } from "./art";
 
 const icons = { milk: Milk, nappy: Droplets, bath: Bath, med: Pill, vit: Pill };
 const pages = ["Accueil", "Historique", "Réglages"];
 const linkError = location.hash.includes("error=");
+function Brand() {
+  return <div className="identity"><div className="wordmark">CHACHOUX<span>••</span></div><div className="identity-caption">Le carnet du quotidien</div></div>;
+}
 function Gate({ uid, refresh, logout }) {
   const [joining, join] = useState(false);
   const [busy, lock] = useState(false);
@@ -96,6 +100,7 @@ function Gate({ uid, refresh, logout }) {
   }
   return (
     <main className="gate">
+      <Brand />
       <section className="panel">
         <form onSubmit={submit}>
           <div>
@@ -242,6 +247,15 @@ function Home({ events, settings, add, now }) {
   ];
   return (
     <>
+      <div className="section-label">Aujourd’hui <span>{day(now)}</span></div>
+      <section className="milk-overview" aria-label="Temps écoulé depuis le dernier biberon">
+        <div className="overview-icon"><Milk /></div>
+        <div className="overview-content">
+          <div className="eyebrow">Depuis le dernier biberon</div>
+          <Timer ms={s.last} />
+          <small>{s.last == null ? "Aucun biberon enregistré" : "heures · minutes"}</small>
+        </div>
+      </section>
       <div className="care-grid">
         {cards.map(({ kind, title, value, hint, danger }) => {
           const Icon = icons[kind];
@@ -470,6 +484,7 @@ function Book({ uid }) {
   }
   return (
     <main>
+      <Brand />
       {syncProblem && !queue.length && (
         <button
           className="status"

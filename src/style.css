@@ -532,3 +532,77 @@ div > .line:not(:first-child) {
     transform: none;
   }
 }
+
+/* A quiet, tactile instrument panel for the daily routine. */
+:root {
+  --bg: #f3f2ef;
+  --panel: #e8e7e4;
+  --ink: #171717;
+  --muted: #5d5c59;
+  --line: #d7d6d2;
+  --soft: #deddda;
+  --red: #d8181d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111110;
+    --panel: #242423;
+    --ink: #f5f4f0;
+    --muted: #bdbbb6;
+    --line: #41413f;
+    --soft: #333331;
+    --red: #ff625d;
+  }
+}
+.identity { position: relative; margin: 8px 0 25px; padding-right: 60px; }
+.identity::after, .milk-overview::after, .care-card::after {
+  content: ""; position: absolute; width: 48px; height: 45px; right: 12px; top: 12px;
+  background-image: radial-gradient(currentColor 1px, transparent 1.2px);
+  background-size: 8px 8px; color: var(--muted); opacity: .48; pointer-events: none;
+}
+.wordmark { font-family: monospace; font-weight: 900; font-size: clamp(26px, 7vw, 36px); letter-spacing: -2px; line-height: 1; }
+.wordmark span { color: var(--red); letter-spacing: 3px; margin-left: 7px; font-size: .6em; }
+.identity-caption { margin-top: 6px; color: var(--muted); font: 600 10px monospace; letter-spacing: .18em; text-transform: uppercase; }
+.section-label, .eyebrow, .care-heading, dialog label, h1, h2 {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.section-label { font-weight: 800; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 12px; }
+.section-label::before, .eyebrow::before, .care-heading::before {
+  content: ""; display: inline-block; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-right: 8px; vertical-align: middle;
+}
+.section-label span { display: block; color: var(--muted); font-size: 10px; font-weight: 500; margin: 5px 0 0 15px; letter-spacing: .08em; }
+.milk-overview { display: flex; position: relative; align-items: center; gap: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 12px; overflow: hidden; }
+.overview-icon { flex: 0 0 52px; border-right: 1px solid var(--line); padding-right: 14px; }
+.overview-icon svg { width: 36px; height: 36px; }
+.overview-content { min-width: 0; flex: 1; position: relative; z-index: 1; }
+.eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; padding-right: 16px; }
+.digits { width: min(100%, 220px); height: 45px; margin: 10px 0 5px; }
+.overview-content small { font: 500 10px monospace; letter-spacing: .12em; text-transform: uppercase; }
+main:has(.care-grid) { display: block; padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.care-grid { grid-auto-rows: 1fr; gap: 10px; }
+.care-card { position: relative; background: var(--panel); border-color: var(--line); min-height: 150px; padding: 17px; overflow: hidden; }
+.care-heading { flex-wrap: wrap; gap: 0; font-size: 12px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; margin-bottom: 8px; }
+.care-heading svg { display: block; width: 100%; height: 29px; margin-bottom: 13px; margin-right: calc(100% - 29px); }
+.care-summary { font-size: 11px; }
+.care-card strong { font-size: clamp(17px, 4.5vw, 22px); }
+.care-card small { font-size: 11px; }
+h1, h2 { letter-spacing: -.04em; }
+h1 { text-transform: uppercase; }
+.list { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.list h3 { background: var(--panel); border-radius: 12px; padding: 12px; margin-top: 12px; font: 800 12px monospace; letter-spacing: .06em; text-transform: uppercase; }
+.row { padding: 14px 10px; }
+.row > svg:first-child { width: 38px; height: 38px; padding: 8px; background: var(--panel); border-radius: 12px; }
+nav { width: min(calc(100% - 24px), 716px); bottom: max(10px, env(safe-area-inset-bottom)); border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 5px; box-shadow: 0 5px 25px #00000012; }
+nav button { flex-direction: column; gap: 3px; font: 700 10px monospace; text-transform: uppercase; min-height: 58px; border-radius: 15px; }
+nav button svg { width: 21px; height: 21px; }
+nav [aria-current] { color: var(--red); background: var(--panel); }
+nav [aria-current]::after { display: none; }
+.primary { background: #d8181d; color: white; text-transform: uppercase; font: 800 13px monospace; letter-spacing: .08em; border-radius: 14px; }
+.choice[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+dialog { background: var(--bg); border-color: var(--line); }
+dialog h2 { text-transform: uppercase; }
+dialog label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+dialog input { font-family: "Manrope Variable", sans-serif; letter-spacing: normal; }
+.amount input { background: var(--panel); font-family: monospace; font-size: 30px; }
+.gate .identity { margin-bottom: 24px; }
+@media (min-width: 650px) { .care-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
