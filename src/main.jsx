@@ -1,0 +1,553 @@
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Milk,
+  Sun,
+  Bath,
+  Pill,
+  House,
+  History,
+  Settings2,
+  ChevronRight,
+  CloudCheck,
+  CloudOff,
+  ArrowRight,
+  LockKeyhole,
+  RefreshCw,
+  Droplets,
+} from "lucide-react";
+import "@fontsource-variable/manrope";
+import "./style.css";
+import { supa, call, transaction, sync, visible, enqueue } from "./store";
+import { labels, clock, day, details, summary, date } from "./model";
+import { Editor, Settings, Export, Conflicts } from "./forms";
+import { Timer, Night } from "./art";
+
+const icons = { milk: Milk, nappy: Droplets, vit: Sun, bath: Bath, med: Pill };
+const pages = ["Accueil", "Historique", "Réglages"];
+const brand = (
+  <div className="brand">
+    <img src="./cat.svg" alt="" />
+    Chachoux
+  </div>
+);
+const linkError = location.hash.includes("error=");
+function Gate({ uid, refresh, logout }) {
+  const [joining, join] = useState(false);
+  const [busy, lock] = useState(false);
+  const [msg, say] = useState(
+    linkError ? "Lien expiré ou invalide. Demandez un nouveau lien." : "",
+  );
+  async function submit(e) {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(e.target));
+    lock(true);
+    say("");
+    try {
+      if (!uid) {
+        const { error } = await supa.auth.signInWithOtp({
+          email: values.email.trim(),
+          options: {
+            emailRedirectTo: new URL(import.meta.env.BASE_URL, location.origin)
+              .href,
+          },
+        });
+        if (error) throw error;
+        say(
+          "Lien demandé. Consultez votre boîte de réception et vos courriers indésirables.",
+        );
+      } else {
+        if (!values.label.trim()) throw Error("label");
+        await call(uid, joining ? "join" : "create", values);
+        refresh();
+      }
+    } catch (err) {
+      say(
+        !navigator.onLine
+          ? "Hors connexion. Réessayez en ligne."
+          : err.message === "invalid_code"
+            ? "Code invalide, expiré ou déjà utilisé."
+            : err.status === 429
+              ? "Trop de demandes. Patientez avant de réessayer."
+              : uid
+                ? "Impossible d’ouvrir cet espace. Vérifiez le prénom et la connexion."
+                : "Envoi impossible. Vérifiez votre adresse ou contactez le propriétaire du carnet.",
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <main className="gate">
+      {brand}
+      <section className="panel">
+        <div className="cover">
+          <Night />
+        </div>
+        <form onSubmit={submit}>
+          <div>
+            <h1>{uid ? "Espace familial" : "Le carnet de bébé"}</h1>
+            <p>
+              {uid
+                ? "Créez le carnet ou utilisez le code de l’autre parent."
+                : "Retrouvez les soins du quotidien dans un carnet privé, partagé à deux."}
+            </p>
+          </div>
+          {uid ? (
+            <>
+              <div className="line">
+                {["Créer", "Rejoindre"].map((v, i) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className="choice"
+                    aria-pressed={joining === !!i}
+                    onClick={() => {
+                      join(!!i);
+                      say("");
+                    }}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <label>
+                Votre prénom
+                <input name="label" required maxLength={32} />
+              </label>
+              {joining && (
+                <label>
+                  Code d’invitation
+                  <input name="code" autoCapitalize="characters" required />
+                </label>
+              )}
+            </>
+          ) : (
+            <label>
+              Adresse e-mail
+              <input
+                name="email"
+                placeholder="vous@exemple.fr"
+                type="email"
+                autoComplete="email"
+                required
+              />
+            </label>
+          )}
+          <button disabled={busy} className="primary">
+            {busy
+              ? "Un instant…"
+              : uid
+                ? joining
+                  ? "Rejoindre le carnet"
+                  : "Créer le carnet"
+                : "Recevoir mon lien"}
+            <ArrowRight />
+          </button>
+          {msg && <p role="status">{msg}</p>}
+          {uid ? (
+            <button type="button" onClick={logout}>
+              Se déconnecter
+            </button>
+          ) : (
+            <small className="center">
+              <LockKeyhole size={15} />
+              Connexion par lien, sans mot de passe
+            </small>
+          )}
+        </form>
+      </section>
+    </main>
+  );
+}
+
+function Home({ events, settings, add, now }) {
+  const s = summary(events, settings, now);
+  return (
+    <>
+      <section className="hero">
+        <Night />
+        <div>
+          <strong>Depuis le dernier biberon</strong>
+          <Timer ms={s.last} />
+          <span>
+            {s.last == null ? "Aucun biberon enregistré" : "Heures · Minutes"}
+          </span>
+        </div>
+      </section>
+      <div className="metrics">
+        {[
+          [Milk, "Lait du jour", s.total + " ml", s.milkHint],
+          [Droplets, "Dernières selles", s.stool, s.stoolHint],
+          [
+            Sun,
+            "Vitamine D",
+            s.vit ? "Donnée" : "En attente",
+            "" + (s.vit ? "Aujourd’hui" : "Pas encore enregistrée aujourd’hui"),
+          ],
+          [
+            Bath,
+            "Dernier bain",
+            s.bath,
+            s.days == null
+              ? "À enregistrer"
+              : s.days === 0
+                ? "Aujourd’hui"
+                : s.days === 1
+                  ? "Hier"
+                  : "Il y a " + s.days + " jours",
+          ],
+        ].map(([Icon, name, value, hint], i) => (
+          <article key={name}>
+            <span>
+              <Icon />
+              {name}
+            </span>
+            <b>{value}</b>
+            <small className={i === 3 && s.days > 3 ? "danger" : ""}>
+              {i === 3 && s.days > 3 ? "● " : ""}
+              {hint}
+            </small>
+          </article>
+        ))}
+      </div>
+      <h2>Ajouter un soin</h2>
+      <div className="actions">
+        {Object.entries(icons).map(([kind, Icon]) => (
+          <button key={kind} onClick={() => add(kind)}>
+            <span>
+              <Icon />
+            </span>
+            {labels[kind]}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+function List({ events, members, open }) {
+  return (
+    <div className="list">
+      {!events.length && <p>Les premiers soins apparaîtront ici.</p>}
+      {events.map((e, i) => {
+        const b = e.body,
+          Icon = icons[b.kind];
+        return (
+          <React.Fragment key={e.id}>
+            {(!i || date(events[i - 1].body.at) !== date(b.at)) && (
+              <h3>{day(b.at)}</h3>
+            )}
+            <button className="row" onClick={() => open(e)}>
+              <Icon />
+              <div>
+                <strong>{labels[b.kind]}</strong> {details(b)}
+                <small>
+                  {members[e.author]}
+                  {e.pending ? " · En attente" : ""}
+                </small>
+              </div>
+              <time>{clock(b.at)}</time>
+              <ChevronRight size={17} />
+            </button>
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+function Book({ uid }) {
+  const [state, set] = useState({ queue: [] }),
+    [status, mark] = useState("Chargement…"),
+    [page, go] = useState(0),
+    [item, edit] = useState(),
+    [now, tick] = useState(Date.now),
+    [notice, show] = useState();
+  const { remote, queue } = state;
+  const busy = useRef(false),
+    again = useRef(false),
+    alive = useRef(true);
+  async function commit(fn) {
+    const result = await transaction(uid, fn);
+    if (alive.current) set(result);
+    return result;
+  }
+  async function refresh() {
+    if (busy.current) {
+      again.current = true;
+      return;
+    }
+    busy.current = true;
+    try {
+      await commit();
+      if (!navigator.onLine) {
+        mark("Hors connexion");
+        return;
+      }
+      if (!(await supa.auth.getSession()).data.session) {
+        if (navigator.onLine) mark("Reconnectez-vous");
+        return;
+      }
+      mark((prev) => (prev === "Bienvenue" ? prev : "Synchronisation…"));
+      const result = await sync(uid, commit);
+      mark(
+        result.failed
+          ? "Échec de synchronisation"
+          : result.joined
+            ? "Synchronisé"
+            : "Bienvenue",
+      );
+    } catch (e) {
+      mark(
+        navigator.onLine
+          ? e.code === "PGRST301" || e.message === "account"
+            ? "Reconnectez-vous"
+            : "Synchronisation impossible"
+          : "Hors connexion",
+      );
+    } finally {
+      busy.current = false;
+      if (again.current && alive.current) {
+        again.current = false;
+        refresh();
+      }
+    }
+  }
+  useEffect(() => {
+    const update = () => {
+      tick(Date.now());
+      if (!document.hidden) refresh();
+    };
+    const offline = () => mark("Hors connexion");
+    window.addEventListener("online", update);
+    window.addEventListener("offline", offline);
+    document.addEventListener("visibilitychange", update);
+    const id = setInterval(update, 15000);
+    update();
+    return () => {
+      alive.current = false;
+      clearInterval(id);
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", offline);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  useEffect(() => {
+    const id = setTimeout(() => show(null), 9000);
+    return () => clearTimeout(id);
+  }, [notice]);
+  async function logout() {
+    if (busy.current)
+      return alert("Synchronisation en cours. Réessayez dans un instant.");
+    try {
+      await transaction(uid, (s) => {
+        if (s.queue.length) throw Error();
+        return "purge";
+      });
+      localStorage.removeItem("chachoux-offline");
+      const { error } = await supa.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    } catch {
+      alert(
+        "Déconnexion impossible. Vérifiez votre connexion et les soins en attente.",
+      );
+    }
+  }
+  if (status === "Reconnectez-vous")
+    return (
+      <>
+        <p className="center" role="alert">
+          Session expirée. Reconnectez-vous au même compte pour synchroniser les
+          soins en attente.
+        </p>
+        <Gate />
+      </>
+    );
+  if (!remote)
+    return status === "Bienvenue" ? (
+      <Gate uid={uid} logout={logout} refresh={refresh} />
+    ) : (
+      <main className="gate">
+        {brand}
+        <button onClick={refresh}>
+          <RefreshCw />
+          {status}
+        </button>
+        {!busy.current && <button onClick={logout}>Se déconnecter</button>}
+      </main>
+    );
+  const events = visible(state);
+  const ok = status === "Synchronisé" && !queue.length;
+  function add(kind) {
+    edit({
+      id: crypto.randomUUID(),
+      author: uid,
+      version: 0,
+      body: {
+        kind,
+        at: new Date().toISOString(),
+        ...(kind === "milk"
+          ? { ml: remote.settings.ml }
+          : kind === "nappy"
+            ? { pee: true, poo: false }
+            : {}),
+      },
+    });
+  }
+  async function save(e, body) {
+    await commit((s) =>
+      enqueue(s, { id: e.id, author: e.author, version: e.version, body }),
+    );
+    tick(Date.now());
+    edit(null);
+    show({
+      text: !body
+        ? "Suppression enregistrée"
+        : e.version
+          ? "Correction enregistrée"
+          : "Ajout enregistré",
+      undo: !e.version && { ...e, version: 1 },
+    });
+    refresh();
+  }
+  function navigate(i) {
+    go(i);
+    window.scrollTo(0, 0);
+  }
+  return (
+    <main>
+      <header>
+        {brand}
+        <button className="status" onClick={refresh} title="Actualiser">
+          {ok ? <CloudCheck /> : <CloudOff />}
+          {queue.length ? queue.length + " en attente" : status}
+        </button>
+      </header>
+      {!!queue.length && (
+        <section className="panel pending" role="status">
+          <b>
+            {status === "Synchronisé" ? "Modifications locales" : status} · Non
+            confirmé sur l’autre appareil
+          </b>
+          {queue.map((q) => (
+            <small key={q.operation}>
+              {q.failed ? "Échec · " : ""}
+              {q.body
+                ? labels[q.body.kind] +
+                  " " +
+                  details(q.body) +
+                  " · " +
+                  clock(q.body.at)
+                : "Suppression en attente"}
+            </small>
+          ))}
+          <button onClick={refresh}>
+            <RefreshCw />
+            Réessayer
+          </button>
+        </section>
+      )}
+      <Conflicts queue={queue} commit={commit} refresh={refresh} />
+      {page === 2 ? (
+        <Settings
+          {...{ remote, uid, refresh, logout, pending: !!queue.length }}
+        />
+      ) : (
+        <>
+          {page === 0 ? (
+            <>
+              <Home {...{ events, now, add, settings: remote.settings }} />
+              <header>
+                <h2>Activité récente</h2>
+                <button className="more" onClick={() => navigate(1)}>
+                  Tout voir
+                  <ChevronRight />
+                </button>
+              </header>
+            </>
+          ) : (
+            <header>
+              <h1>Historique</h1>
+              <Export events={events} members={remote.members} />
+            </header>
+          )}
+          <List
+            events={page ? events : events.slice(0, 5)}
+            members={remote.members}
+            open={edit}
+          />
+        </>
+      )}
+      <nav>
+        {[House, History, Settings2].map((Icon, i) => (
+          <button
+            key={i}
+            aria-current={page === i ? "page" : undefined}
+            onClick={() => navigate(i)}
+          >
+            <Icon />
+            {pages[i]}
+          </button>
+        ))}
+      </nav>
+      {item && <Editor item={item} save={save} close={() => edit(null)} />}
+      {notice && (
+        <div role="status" className="toast">
+          {notice.text}
+          {notice.undo && (
+            <button
+              onClick={() =>
+                save(notice.undo, null).catch(() =>
+                  alert("Annulation impossible. Vérifiez le carnet."),
+                )
+              }
+            >
+              Annuler
+            </button>
+          )}
+        </div>
+      )}
+    </main>
+  );
+}
+function App() {
+  const [uid, set] = useState(() =>
+    !navigator.onLine
+      ? localStorage.getItem("chachoux-offline") || undefined
+      : undefined,
+  );
+  useEffect(() => {
+    const { data } = supa.auth.onAuthStateChange((event, session) => {
+      if (session?.user.id)
+        localStorage.setItem("chachoux-offline", session.user.id);
+      set(
+        session?.user.id ??
+          (!navigator.onLine ? localStorage.getItem("chachoux-offline") : null),
+      );
+      if (location.hash) history.replaceState(null, "", location.pathname);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  if (uid === undefined) return <main className="gate">{brand}</main>;
+  return uid ? (
+    <Book uid={uid} key={uid} />
+  ) : (
+    <>
+      {localStorage.getItem("chachoux-offline") && (
+        <p className="center" role="alert">
+          Session expirée. Reconnectez-vous au même compte pour retrouver les
+          saisies locales.
+        </p>
+      )}
+      <Gate />
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(() =>
+      alert(
+        "Installation hors ligne impossible. Vérifiez le stockage du navigateur.",
+      ),
+    );
