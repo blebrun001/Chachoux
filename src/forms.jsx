@@ -55,7 +55,7 @@ export function Editor({ item, save, close }) {
     const t = new Date(time);
     if (!remove && (!isFinite(+t) || local(t) !== time || +t > Date.now()))
       return warn("Vérifiez la date et l’heure du soin.");
-    if (!remove && b.kind === "med" && (!b.dose.trim() || !b.name.trim()))
+    if (!remove && b.kind === "med" && (!b.dose?.trim() || !b.name?.trim()))
       return warn("Indiquez le nom et la dose.");
     lock(true);
     try {
@@ -129,6 +129,7 @@ export function Editor({ item, save, close }) {
             ))}
           </>
         )}
+        {b.kind === "vit" && <p>Vitamine D · ancienne prise</p>}
         {b.kind === "nappy" && (
           <>
             <div className="line">

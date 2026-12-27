@@ -21,11 +21,9 @@ test("Jours locaux et changement d’heure", () => {
   assert.equal(s.days, 4);
   assert.equal(s.stoolHint, "Délai dépassé");
   assert.equal(s.milkHint, "Sous le minimum");
-  assert.equal(s.vit, false);
   process.env.TZ = "America/New_York";
   const other = summary(events, { max: 200 }, now);
   assert.equal(other.total, 210);
-  assert.equal(other.vit, true);
   assert.equal(other.days, 3);
   assert.equal(other.milkHint, "Au-dessus du maximum");
   assert.equal(other.stoolHint, "Repère non configuré");
@@ -37,5 +35,6 @@ test("CSV complet, accents, guillemets, neutralisation de formules", () => {
   );
   assert.match(data, /'=1\+1/);
   assert.match(data, /a;""b""/);
+  assert.match(data, /"Médicament"[^\r\n]*"Vitamine D"/);
   assert.equal(data.split("\r\n").length, 7);
 });

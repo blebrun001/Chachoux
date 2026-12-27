@@ -2,14 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Milk,
-  Sun,
   Bath,
   Pill,
   House,
   History,
   Settings2,
   ChevronRight,
-  CloudCheck,
   CloudOff,
   ArrowRight,
   LockKeyhole,
@@ -21,16 +19,9 @@ import "./style.css";
 import { supa, call, transaction, sync, visible, enqueue } from "./store";
 import { labels, clock, day, details, summary, date } from "./model";
 import { Editor, Settings, Export, Conflicts } from "./forms";
-import { Timer, Night } from "./art";
 
-const icons = { milk: Milk, nappy: Droplets, vit: Sun, bath: Bath, med: Pill };
+const icons = { milk: Milk, nappy: Droplets, bath: Bath, med: Pill };
 const pages = ["Accueil", "Historique", "Réglages"];
-const brand = (
-  <div className="brand">
-    <img src="./cat.svg" alt="" />
-    Chachoux
-  </div>
-);
 const linkError = location.hash.includes("error=");
 function Gate({ uid, refresh, logout }) {
   const [joining, join] = useState(false);
@@ -79,14 +70,9 @@ function Gate({ uid, refresh, logout }) {
   }
   return (
     <main className="gate">
-      {brand}
       <section className="panel">
-        <div className="cover">
-          <Night />
-        </div>
         <form onSubmit={submit}>
           <div>
-            <h1>{uid ? "Espace familial" : "Le carnet de bébé"}</h1>
             <p>
               {uid
                 ? "Créez le carnet ou utilisez le code de l’autre parent."
@@ -165,26 +151,10 @@ function Home({ events, settings, add, now }) {
   const s = summary(events, settings, now);
   return (
     <>
-      <section className="hero">
-        <Night />
-        <div>
-          <strong>Depuis le dernier biberon</strong>
-          <Timer ms={s.last} />
-          <span>
-            {s.last == null ? "Aucun biberon enregistré" : "Heures · Minutes"}
-          </span>
-        </div>
-      </section>
       <div className="metrics">
         {[
           [Milk, "Lait du jour", s.total + " ml", s.milkHint],
           [Droplets, "Dernières selles", s.stool, s.stoolHint],
-          [
-            Sun,
-            "Vitamine D",
-            s.vit ? "Donnée" : "En attente",
-            "" + (s.vit ? "Aujourd’hui" : "Pas encore enregistrée aujourd’hui"),
-          ],
           [
             Bath,
             "Dernier bain",
@@ -204,8 +174,8 @@ function Home({ events, settings, add, now }) {
               {name}
             </span>
             <b>{value}</b>
-            <small className={i === 3 && s.days > 3 ? "danger" : ""}>
-              {i === 3 && s.days > 3 ? "● " : ""}
+            <small className={i === 2 && s.days > 3 ? "danger" : ""}>
+              {i === 2 && s.days > 3 ? "● " : ""}
               {hint}
             </small>
           </article>
@@ -231,7 +201,7 @@ function List({ events, members, open }) {
       {!events.length && <p>Les premiers soins apparaîtront ici.</p>}
       {events.map((e, i) => {
         const b = e.body,
-          Icon = icons[b.kind];
+          Icon = icons[b.kind] || (b.kind === "vit" ? Pill : undefined);
         return (
           <React.Fragment key={e.id}>
             {(!i || date(events[i - 1].body.at) !== date(b.at)) && (
@@ -367,7 +337,6 @@ function Book({ uid }) {
       <Gate uid={uid} logout={logout} refresh={refresh} />
     ) : (
       <main className="gate">
-        {brand}
         <button onClick={refresh}>
           <RefreshCw />
           {status}
@@ -376,7 +345,11 @@ function Book({ uid }) {
       </main>
     );
   const events = visible(state);
-  const ok = status === "Synchronisé" && !queue.length;
+  const syncProblem = [
+    "Hors connexion",
+    "Échec de synchronisation",
+    "Synchronisation impossible",
+  ].includes(status);
   function add(kind) {
     edit({
       id: crypto.randomUUID(),
@@ -423,13 +396,17 @@ function Book({ uid }) {
   }
   return (
     <main>
-      <header>
-        {brand}
-        <button className="status" onClick={refresh} title="Actualiser">
-          {ok ? <CloudCheck /> : <CloudOff />}
-          {queue.length ? queue.length + " en attente" : status}
+      {syncProblem && !queue.length && (
+        <button
+          className="status"
+          onClick={refresh}
+          title="Actualiser"
+          role="status"
+        >
+          <CloudOff />
+          {status} · Réessayer
         </button>
-      </header>
+      )}
       {!!queue.length && (
         <section className="panel pending" role="status">
           <b>
@@ -462,27 +439,16 @@ function Book({ uid }) {
       ) : (
         <>
           {page === 0 ? (
-            <>
-              <Home {...{ events, now, add, settings: remote.settings }} />
-              <header>
-                <h2>Activité récente</h2>
-                <button className="more" onClick={() => navigate(1)}>
-                  Tout voir
-                  <ChevronRight />
-                </button>
-              </header>
-            </>
+            <Home {...{ events, now, add, settings: remote.settings }} />
           ) : (
-            <header>
-              <h1>Historique</h1>
-              <Export events={events} members={remote.members} />
-            </header>
+            <>
+              <header>
+                <h1>Historique</h1>
+                <Export events={events} members={remote.members} />
+              </header>
+              <List events={events} members={remote.members} open={edit} />
+            </>
           )}
-          <List
-            events={page ? events : events.slice(0, 5)}
-            members={remote.members}
-            open={edit}
-          />
         </>
       )}
       <nav>
@@ -535,7 +501,7 @@ function App() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
-  if (uid === undefined) return <main className="gate">{brand}</main>;
+  if (uid === undefined) return <main className="gate" />;
   return uid ? (
     <Book uid={uid} key={uid} />
   ) : (

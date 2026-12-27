@@ -93,7 +93,7 @@ try {
   await p.getByLabel("Note").fill("Essai");
   await click("Enregistrer");
   await wait("Synchronisé");
-  for (const name of ["Vitamine D", "Bain", "Biberon"]) {
+  for (const name of ["Bain", "Biberon"]) {
     await click(name);
     await click("Enregistrer");
     await wait("Synchronisé");

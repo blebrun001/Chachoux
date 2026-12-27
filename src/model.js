@@ -1,7 +1,7 @@
 export const labels = {
   milk: "Biberon",
   nappy: "Couche",
-  vit: "Vitamine D",
+  vit: "Médicament",
   bath: "Bain",
   med: "Médicament",
 };
@@ -34,7 +34,6 @@ export function summary(events, settings, now) {
     .filter((e) => Date.parse(e.at) <= now);
   const today = bodies.filter((e) => date(e.at) === date(now));
   const total = today.reduce((n, b) => n + (b.kind === "milk" ? b.ml : 0), 0);
-  const vit = today.some((b) => b.kind === "vit");
   const milk = bodies.find((b) => b.kind === "milk");
   const stool = bodies.find((b) => b.kind === "nappy" && b.poo);
   const bath = bodies.find((b) => b.kind === "bath");
@@ -46,7 +45,6 @@ export function summary(events, settings, now) {
   const since = (b) => now - Date.parse(b.at);
   return {
     total,
-    vit,
     days,
     last: milk ? since(milk) : null,
     stool: stool ? elapsed(since(stool)) : "Aucune",
@@ -89,7 +87,7 @@ export function details(b) {
         .filter(Boolean)
         .join(" · ");
     case "vit":
-      return "Donnée";
+      return "Vitamine D";
     default:
       return "";
   }
@@ -108,7 +106,7 @@ export function csv(events, members) {
     labels[b.kind],
     members[author],
     b.ml,
-    b.name,
+    b.kind === "vit" ? "Vitamine D" : b.name,
     b.dose,
     b.pee ? "Oui" : "",
     b.size,

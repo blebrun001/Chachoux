@@ -21,10 +21,9 @@ Application web privée, adaptée aux téléphones et partageable entre deux par
 - L’accueil affiche le temps écoulé depuis le dernier biberon et la quantité totale bue aujourd’hui.
 - Permettre l’annulation rapide après ajout.
 
-### Vitamine D et médicaments
+### Médicaments et vitamines
 
-- Enregistrer la vitamine D donnée, avec date, heure et personne. Afficher « donnée aujourd’hui » ou « pas encore enregistrée aujourd’hui ».
-- Enregistrer les médicaments ponctuels : nom, dose, date, heure et personne ayant enregistré la prise.
+- Enregistrer les médicaments et vitamines dans une catégorie commune : nom, dose, date, heure et personne ayant enregistré la prise. Les anciennes prises de vitamine D restent accessibles.
 - L’application est un carnet de suivi : elle ne calcule pas de dose et ne formule pas de recommandation médicale.
 - Pas de notification de rappel ni d’avertissement de doublon demandé pour la vitamine D.
 
@@ -41,7 +40,7 @@ Application web privée, adaptée aux téléphones et partageable entre deux par
 
 ### Tableau de bord et historique
 
-- Afficher d’un coup d’œil le lait du jour, les dernières selles, la vitamine D et le dernier bain, ainsi que le temps depuis le dernier biberon.
+- Afficher d’un coup d’œil le lait du jour, les dernières selles et le dernier bain, ainsi que le temps depuis le dernier biberon.
 - Comparer le lait et les selles à des repères personnalisés définis avec un professionnel de santé. Sans seuil configuré, afficher « repère non configuré » ; ne pas utiliser de fourchette universelle ni présenter l’indicateur comme un diagnostic.
 - Les repères configurables sont un minimum et un maximum de lait par jour et un délai maximal depuis les dernières selles. Leurs valeurs sont facultatives et définies avec un professionnel de santé.
 - Afficher les événements récents et proposer un historique complet ; les événements peuvent être corrigés ou supprimés.
