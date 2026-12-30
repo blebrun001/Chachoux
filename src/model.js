@@ -1,3 +1,10 @@
+export function loginError(error, online) {
+  if (!online) return "Hors connexion. Réessayez en ligne.";
+  if (error?.status === 429) return "Trop de tentatives. Patientez avant de réessayer.";
+  if (error?.code === "invalid_credentials") return "Adresse e-mail ou mot de passe incorrect.";
+  return "Connexion au service impossible. Réessayez dans quelques instants.";
+}
+
 export const labels = {
   milk: "Biberon",
   nappy: "Couche",

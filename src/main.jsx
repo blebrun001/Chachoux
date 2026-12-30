@@ -17,7 +17,7 @@ import {
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { supa, transaction, sync, visible, enqueue } from "./store";
-import { labels, clock, day, details, summary, date } from "./model";
+import { labels, clock, day, details, summary, date, loginError } from "./model";
 import { Editor, Settings, Export, Conflicts } from "./forms";
 import { Timer } from "./art";
 
@@ -41,9 +41,7 @@ function Gate({ uid, logout }) {
       });
       if (error) throw error;
     } catch (err) {
-      say(!navigator.onLine ? "Hors connexion. Réessayez en ligne."
-        : err.status === 429 ? "Trop de tentatives. Patientez avant de réessayer."
-        : "Adresse e-mail ou mot de passe incorrect.");
+      say(loginError(err, navigator.onLine));
     } finally {
       lock(false);
     }
@@ -142,7 +140,7 @@ function Home({ events, settings, add, now }) {
               className="care-card"
               key={kind}
               onClick={() => add(kind)}
-              aria-label={labels[kind]}
+              aria-label={`Ajouter ${labels[kind]} ; ${title} : ${value} ; ${hint}`}
             >
               <span className="care-heading">
                 <Icon />
@@ -151,7 +149,6 @@ function Home({ events, settings, add, now }) {
               <span className="care-summary">{title}</span>
               <strong>{value}</strong>
               <small className={danger ? "danger" : ""}>
-                {danger ? "● " : ""}
                 {hint}
               </small>
             </button>

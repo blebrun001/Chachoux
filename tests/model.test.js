@@ -38,3 +38,12 @@ test("CSV complet, accents, guillemets, neutralisation de formules", () => {
   assert.match(data, /"Vitamine D"[^\r\n]*"Vitamine D"/);
   assert.equal(data.split("\r\n").length, 7);
 });
+
+test("Messages de connexion selon l’erreur", async () => {
+  const { loginError } = await import("../src/model.js");
+  assert.match(loginError({ code: "invalid_credentials", status: 400 }, true), /mot de passe incorrect/);
+  assert.match(loginError({ status: 429 }, true), /Trop de tentatives/);
+  assert.match(loginError({ status: 503 }, true), /service impossible/);
+  assert.match(loginError(new TypeError("fetch failed"), true), /service impossible/);
+  assert.match(loginError({}, false), /Hors connexion/);
+});
