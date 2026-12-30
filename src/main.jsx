@@ -24,7 +24,7 @@ import { Timer } from "./art";
 const icons = { milk: Milk, nappy: Droplets, bath: Bath, med: Pill, vit: Pill };
 const pages = ["Accueil", "Historique", "Réglages"];
 function Brand() {
-  return <div className="identity"><div className="wordmark">CHACHOUX<span>••</span></div><div className="identity-caption">Le carnet du quotidien</div></div>;
+  return <div className="identity"><div className="wordmark">CHACHOUX<span>••</span></div></div>;
 }
 function Gate({ uid, logout }) {
   const [busy, lock] = useState(false);
@@ -123,11 +123,10 @@ function Home({ events, settings, add, now }) {
   ];
   return (
     <>
-      <div className="section-label">Aujourd’hui <span>{day(now)}</span></div>
       <section className="milk-overview" aria-label="Temps écoulé depuis le dernier biberon">
         <div className="overview-icon"><Milk /></div>
         <div className="overview-content">
-          <div className="eyebrow">Depuis le dernier biberon</div>
+          <div className="overview-label">Depuis le dernier biberon</div>
           <Timer ms={s.last} />
           <small>{s.last == null ? "Aucun biberon enregistré" : "heures · minutes"}</small>
         </div>
