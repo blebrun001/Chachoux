@@ -16,84 +16,34 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
-import { supa, url, call, transaction, sync, visible, enqueue } from "./store";
+import { supa, transaction, sync, visible, enqueue } from "./store";
 import { labels, clock, day, details, summary, date } from "./model";
 import { Editor, Settings, Export, Conflicts } from "./forms";
 import { Timer } from "./art";
 
 const icons = { milk: Milk, nappy: Droplets, bath: Bath, med: Pill, vit: Pill };
 const pages = ["Accueil", "Historique", "Réglages"];
-const linkError = location.hash.includes("error=");
 function Brand() {
   return <div className="identity"><div className="wordmark">CHACHOUX<span>••</span></div><div className="identity-caption">Le carnet du quotidien</div></div>;
 }
-function Gate({ uid, refresh, logout }) {
-  const [joining, join] = useState(false);
+function Gate({ uid, logout }) {
   const [busy, lock] = useState(false);
-  const [pasteLink, setPasteLink] = useState(false);
-  const [msg, say] = useState(
-    linkError ? "Lien expiré ou invalide. Demandez un nouveau lien." : "",
-  );
+  const [msg, say] = useState("");
   async function submit(e) {
     e.preventDefault();
     const values = Object.fromEntries(new FormData(e.target));
     lock(true);
     say("");
     try {
-      if (!uid) {
-        if (pasteLink) {
-          let link;
-          try {
-            link = new URL(values.link.trim());
-          } catch {
-            throw Error("link");
-          }
-          const token = link.searchParams.get("token");
-          const type = link.searchParams.get("type");
-          if (
-            link.origin !== url ||
-            link.pathname !== "/auth/v1/verify" ||
-            !token ||
-            !["magiclink", "signup", "email"].includes(type)
-          )
-            throw Error("link");
-          const { error } = await supa.auth.verifyOtp({
-            token_hash: token,
-            type,
-          });
-          if (error) throw error;
-          return;
-        }
-        const { error } = await supa.auth.signInWithOtp({
-          email: values.email.trim(),
-          options: {
-            emailRedirectTo: new URL(import.meta.env.BASE_URL, location.origin)
-              .href,
-          },
-        });
-        if (error) throw error;
-        say(
-          "Lien demandé. Consultez votre boîte de réception et vos courriers indésirables.",
-        );
-      } else {
-        if (!values.label.trim()) throw Error("label");
-        await call(uid, joining ? "join" : "create", values);
-        refresh();
-      }
+      const { error } = await supa.auth.signInWithPassword({
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+      });
+      if (error) throw error;
     } catch (err) {
-      say(
-        !navigator.onLine
-          ? "Hors connexion. Réessayez en ligne."
-          : pasteLink
-            ? "Lien invalide, expiré ou déjà utilisé. Demandez un nouveau lien et copiez-le sans l’ouvrir."
-            : err.message === "invalid_code"
-              ? "Code invalide, expiré ou déjà utilisé."
-              : err.status === 429
-                ? "Trop de demandes. Patientez avant de réessayer."
-                : uid
-                  ? "Impossible d’ouvrir cet espace. Vérifiez le prénom et la connexion."
-                  : "Envoi impossible. Vérifiez votre adresse ou contactez le propriétaire du carnet.",
-      );
+      say(!navigator.onLine ? "Hors connexion. Réessayez en ligne."
+        : err.status === 429 ? "Trop de tentatives. Patientez avant de réessayer."
+        : "Adresse e-mail ou mot de passe incorrect.");
     } finally {
       lock(false);
     }
@@ -102,101 +52,29 @@ function Gate({ uid, refresh, logout }) {
     <main className="gate">
       <Brand />
       <section className="panel">
-        <form onSubmit={submit}>
+        {uid ? (
           <div>
-            <p>
-              {uid
-                ? "Créez le carnet ou utilisez le code de l’autre parent."
-                : "Retrouvez les soins du quotidien dans un carnet privé, partagé à deux."}
-            </p>
+            <p>Impossible d’ouvrir le carnet. Vérifiez votre connexion ou contactez le propriétaire.</p>
+            <button type="button" onClick={logout}>Se déconnecter</button>
           </div>
-          {uid ? (
-            <>
-              <div className="line">
-                {["Créer", "Rejoindre"].map((v, i) => (
-                  <button
-                    key={v}
-                    type="button"
-                    className="choice"
-                    aria-pressed={joining === !!i}
-                    onClick={() => {
-                      join(!!i);
-                      say("");
-                    }}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-              <label>
-                Votre prénom
-                <input name="label" required maxLength={32} />
-              </label>
-              {joining && (
-                <label>
-                  Code d’invitation
-                  <input name="code" autoCapitalize="characters" required />
-                </label>
-              )}
-            </>
-          ) : pasteLink ? (
-            <label>
-              Lien reçu par e-mail
-              <input name="link" type="url" autoComplete="off" required />
-            </label>
-          ) : (
+        ) : (
+          <form onSubmit={submit}>
+            <p>Retrouvez les soins du quotidien dans votre carnet partagé.</p>
             <label>
               Adresse e-mail
-              <input
-                name="email"
-                placeholder="vous@exemple.fr"
-                type="email"
-                autoComplete="email"
-                required
-              />
+              <input name="email" type="email" autoComplete="username" autoCapitalize="none" required />
             </label>
-          )}
-          <button disabled={busy} className="primary">
-            {busy
-              ? "Un instant…"
-              : uid
-                ? joining
-                  ? "Rejoindre le carnet"
-                  : "Créer le carnet"
-                : pasteLink
-                  ? "Ouvrir le carnet"
-                  : "Recevoir mon lien"}
-            <ArrowRight />
-          </button>
-          {msg && <p role="status">{msg}</p>}
-          {!uid && (
-            <button
-              type="button"
-              onClick={() => {
-                setPasteLink(!pasteLink);
-                say("");
-              }}
-            >
-              {pasteLink ? "Demander un lien" : "J’ai reçu un lien"}
+            <label>
+              Mot de passe
+              <input name="password" type="password" autoComplete="current-password" required />
+            </label>
+            <button disabled={busy} className="primary">
+              {busy ? "Connexion…" : "Ouvrir le carnet"}<ArrowRight />
             </button>
-          )}
-          {!uid && pasteLink && (
-            <small>
-              Dans votre e-mail, maintenez le doigt sur le lien de connexion,
-              choisissez Copier le lien, puis collez-le ici sans l’ouvrir.
-            </small>
-          )}
-          {uid ? (
-            <button type="button" onClick={logout}>
-              Se déconnecter
-            </button>
-          ) : (
-            <small className="center">
-              <LockKeyhole size={15} />
-              Connexion par lien, sans mot de passe
-            </small>
-          )}
-        </form>
+            {msg && <p role="alert">{msg}</p>}
+            <small className="center"><LockKeyhole size={15} />Carnet privé, partagé à deux</small>
+          </form>
+        )}
       </section>
     </main>
   );
