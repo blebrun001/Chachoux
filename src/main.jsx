@@ -80,6 +80,9 @@ function Gate({ uid, logout }) {
 
 function Home({ events, settings, add, now }) {
   const s = summary(events, settings, now);
+  const elapsed = s.last == null
+    ? "Aucun biberon enregistré"
+    : `${Math.floor(s.last / 3600000)} heures ${Math.floor(s.last / 60000) % 60} minutes depuis le dernier biberon`;
   const medication = events.find(
     (event) =>
       event.body.kind === "vit" &&
@@ -123,14 +126,6 @@ function Home({ events, settings, add, now }) {
   ];
   return (
     <>
-      <section className="milk-overview" aria-label="Temps écoulé depuis le dernier biberon">
-        <div className="overview-icon"><Milk /></div>
-        <div className="overview-content">
-          <div className="overview-label">Depuis le dernier biberon</div>
-          <Timer ms={s.last} />
-          <small>{s.last == null ? "Aucun biberon enregistré" : "heures · minutes"}</small>
-        </div>
-      </section>
       <div className="care-grid">
         {cards.map(({ kind, title, value, hint, danger }) => {
           const Icon = icons[kind];
@@ -139,7 +134,7 @@ function Home({ events, settings, add, now }) {
               className="care-card"
               key={kind}
               onClick={() => add(kind)}
-              aria-label={`Ajouter ${labels[kind]} ; ${title} : ${value} ; ${hint}`}
+              aria-label={`Ajouter ${labels[kind]} ; ${title} : ${value} ; ${hint}${kind === "milk" ? ` ; ${elapsed}` : ""}`}
             >
               <span className="care-heading">
                 <Icon />
@@ -150,6 +145,13 @@ function Home({ events, settings, add, now }) {
               <small className={danger ? "danger" : ""}>
                 {hint}
               </small>
+              {kind === "milk" && (
+                <span className="care-timer">
+                  <span>Depuis le dernier biberon</span>
+                  <Timer ms={s.last} />
+                  <small>{s.last == null ? "Aucun biberon enregistré" : "heures · minutes"}</small>
+                </span>
+              )}
             </button>
           );
         })}

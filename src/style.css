@@ -616,7 +616,7 @@ main { max-width: 760px; padding-inline: 20px; }
 .overview-label { font-size: 14px; font-weight: 650; }
 .digits { width: min(100%, 340px); max-width: none; height: auto; margin: 27px 0 18px; }
 .overview-content small { color: inherit; opacity: .7; font-size: 13px; }
-.care-grid { gap: 2px; background: var(--line); border: 1px solid var(--line); }
+.care-grid { grid-auto-rows: auto; gap: 2px; background: var(--line); border: 1px solid var(--line); }
 .care-card {
   background: var(--bg);
   border: 0;
@@ -625,11 +625,13 @@ main { max-width: 760px; padding-inline: 20px; }
   padding: 19px;
   gap: 5px;
 }
-.care-heading { flex-wrap: nowrap; gap: 8px; margin-bottom: auto; font-size: 14px; }
+.care-heading { flex-wrap: nowrap; gap: 8px; margin-bottom: 0; font-size: 14px; }
 .care-heading svg { display: block; width: 20px; height: 20px; margin: 0; }
 .care-summary { margin-top: 24px; color: var(--muted); font-size: 12px; }
 .care-card strong { font-size: 22px; line-height: 1.15; letter-spacing: -.04em; }
 .care-card small { font-size: 12px; }
+.care-timer { display: flex; flex-direction: column; width: 100%; gap: 5px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 500; }
+.care-timer .digits { width: min(100%, 140px); height: auto; margin: 3px 0; color: var(--ink); }
 @media (hover: hover) {
   .care-card:hover { background: var(--panel); opacity: 1; }
   nav button:hover { background: var(--panel); opacity: 1; }
